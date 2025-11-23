@@ -501,6 +501,18 @@ task check
 
 Pre-commit hooks will automatically enforce these checks on commit.
 
+## Security
+
+For security concerns and vulnerability reporting, please see our [Security Policy](SECURITY.md).
+
+**Quick Security Checklist:**
+- ✅ Keep YNAB API tokens in `.env` (never commit)
+- ✅ Run `task security` to scan for vulnerabilities
+- ✅ Update dependencies regularly with `uv sync --upgrade`
+- ✅ Review pre-commit hooks are working: `task pre-commit`
+
+Report security vulnerabilities privately to: mit.arun07@gmail.com
+
 ## License
 
 MIT License - see LICENSE file for details.
