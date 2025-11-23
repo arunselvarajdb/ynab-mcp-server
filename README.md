@@ -381,21 +381,21 @@ uv run pre-commit run --all-files
 
 ```
 ynab-mcp-server/
-   src/
-      ynab_mcp_server/
-          __init__.py          # Package initialization
-          __main__.py          # Entry point
-          config.py            # Configuration management
-          ynab_client.py       # YNAB API wrapper
-          server.py            # MCP server with tools & resources
-   tests/
-      conftest.py              # Pytest fixtures
-      test_tools.py            # Tool tests
-      test_resources.py        # Resource tests
-   .env.example                 # Example environment variables
-   .gitignore                   # Git ignore rules
-   pyproject.toml               # Project configuration
-   README.md                    # This file
+   src/
+      ynab_mcp_server/
+          __init__.py          # Package initialization
+          __main__.py          # Entry point
+          config.py            # Configuration management
+          ynab_client.py       # YNAB API wrapper
+          server.py            # MCP server with tools & resources
+   tests/
+      conftest.py              # Pytest fixtures
+      test_tools.py            # Tool tests
+      test_resources.py        # Resource tests
+   .env.example                 # Example environment variables
+   .gitignore                   # Git ignore rules
+   pyproject.toml               # Project configuration
+   README.md                    # This file
 ```
 
 ## Security Best Practices
@@ -522,7 +522,3 @@ MIT License - see LICENSE file for details.
 - MCP resources for formatted budget data
 - Comprehensive test coverage
 - Security best practices implementation
-
----
-
-Made with Claude Code
