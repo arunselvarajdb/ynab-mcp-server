@@ -3,6 +3,7 @@ name = "ynab-mcp-server"
 version = "0.1.0"
 description = "MCP server for read-only YNAB budget app interaction and insights"
 readme = "README.md"
+license = { text = "MIT" }
 authors = [
     { name = "Arun Selvaraj", email = "mit.arun07@gmail.com" }
 ]
