@@ -1,0 +1,259 @@
+version: '3'
+
+vars:
+  PYTHON_VERSION: "3.11"
+  UV_RUN: uv run
+  SRC_DIR: src
+  TESTS_DIR: tests
+
+tasks:
+  # Installation & Setup
+  install:
+    desc: Install all dependencies including dev tools
+    cmds:
+      - uv sync --all-extras
+    sources:
+      - pyproject.toml
+      - uv.lock
+
+  install:prod:
+    desc: Install production dependencies only
+    cmds:
+      - uv sync
+
+  setup:
+    desc: Complete project setup (install + create .env + hooks)
+    cmds:
+      - task: install
+      - cmd: |
+          if [ ! -f .env ]; then
+            cp .env.example .env
+            echo "✓ Created .env file - please edit it and add your YNAB_API_TOKEN"
+            echo "  Get your token from: https://app.ynab.com/settings/developer"
+          else
+            echo "✓ .env file already exists"
+          fi
+      - task: setup:hooks
+      - cmd: |
+          if [ ! -f .secrets.baseline ]; then
+            uv run detect-secrets scan > .secrets.baseline
+            echo "✓ Created .secrets.baseline file"
+          else
+            echo "✓ .secrets.baseline file already exists"
+          fi
+
+  # Code Quality - Formatting
+  fmt:
+    desc: Format code with ruff
+    cmds:
+      - "{{.UV_RUN}} ruff format {{.SRC_DIR}}/"
+      - "{{.UV_RUN}} ruff format {{.TESTS_DIR}}/"
+
+  fmt:check:
+    desc: Check code formatting without making changes
+    cmds:
+      - "{{.UV_RUN}} ruff format --check {{.SRC_DIR}}/"
+      - "{{.UV_RUN}} ruff format --check {{.TESTS_DIR}}/"
+
+  # Code Quality - Linting
+  lint:
+    desc: Lint code with ruff
+    cmds:
+      - "{{.UV_RUN}} ruff check {{.SRC_DIR}}/"
+      - "{{.UV_RUN}} ruff check {{.TESTS_DIR}}/"
+
+  lint:fix:
+    desc: Lint and auto-fix issues
+    cmds:
+      - "{{.UV_RUN}} ruff check --fix {{.SRC_DIR}}/"
+      - "{{.UV_RUN}} ruff check --fix {{.TESTS_DIR}}/"
+
+  # Security Scanning
+  security:
+    desc: Run all security scans
+    cmds:
+      - task: security:bandit
+      - task: security:deps
+
+  security:bandit:
+    desc: Run bandit security linter for Python code
+    cmds:
+      - "{{.UV_RUN}} bandit -r {{.SRC_DIR}}/ -ll -f screen"
+
+  security:bandit:full:
+    desc: Run bandit with detailed report (includes all severity levels)
+    cmds:
+      - "{{.UV_RUN}} bandit -r {{.SRC_DIR}}/ -f screen"
+
+  security:deps:
+    desc: Audit dependencies for known security vulnerabilities
+    cmds:
+      - "{{.UV_RUN}} pip-audit"
+
+  # Pre-commit Hooks
+  setup:hooks:
+    desc: Install pre-commit hooks
+    cmds:
+      - "{{.UV_RUN}} pre-commit install"
+      - "{{.UV_RUN}} pre-commit install --hook-type commit-msg"
+      - echo "Pre-commit hooks installed successfully"
+
+  pre-commit:
+    desc: Run pre-commit hooks on all files
+    cmds:
+      - "{{.UV_RUN}} pre-commit run --all-files"
+
+  pre-commit:update:
+    desc: Update pre-commit hooks to latest versions
+    cmds:
+      - "{{.UV_RUN}} pre-commit autoupdate"
+
+  hooks:uninstall:
+    desc: Uninstall pre-commit hooks
+    cmds:
+      - "{{.UV_RUN}} pre-commit uninstall"
+      - "{{.UV_RUN}} pre-commit uninstall --hook-type commit-msg"
+
+  # Testing
+  test:
+    desc: Run all tests with coverage
+    cmds:
+      - "{{.UV_RUN}} pytest"
+
+  test:fast:
+    desc: Run tests without coverage
+    cmds:
+      - "{{.UV_RUN}} pytest --no-cov"
+
+  test:watch:
+    desc: Run tests in watch mode
+    cmds:
+      - "{{.UV_RUN}} pytest-watch"
+
+  test:verbose:
+    desc: Run tests with verbose output
+    cmds:
+      - "{{.UV_RUN}} pytest -vvs"
+
+  test:file:
+    desc: Run specific test file (usage - task test:file -- tests/test_tools.py)
+    cmds:
+      - "{{.UV_RUN}} pytest {{.CLI_ARGS}}"
+
+  test:coverage:
+    desc: Run tests and generate HTML coverage report
+    cmds:
+      - "{{.UV_RUN}} pytest --cov --cov-report=html"
+      - echo "Coverage report generated at htmlcov/index.html"
+
+  # Type Checking
+  typecheck:
+    desc: Run type checking with mypy
+    cmds:
+      - "{{.UV_RUN}} mypy {{.SRC_DIR}}/"
+
+  # All Quality Checks
+  check:
+    desc: Run all code quality checks (format, lint, security, typecheck, test)
+    cmds:
+      - task: fmt:check
+      - task: lint
+      - task: security
+      - task: typecheck
+      - task: test
+
+  ci:
+    desc: Run CI pipeline checks (same as check but exits on first failure)
+    cmds:
+      - task: fmt:check
+      - task: lint
+      - task: security:bandit
+      - task: typecheck
+      - task: test
+
+  # Running the Server
+  run:
+    desc: Run server in stdio mode (default for MCP clients)
+    cmds:
+      - "{{.UV_RUN}} ynab-mcp-server"
+
+  run:http:
+    desc: Run server in HTTP mode on port 8000
+    cmds:
+      - "{{.UV_RUN}} ynab-mcp-server --transport streamable-http --port 8000"
+
+  run:http:debug:
+    desc: Run server in HTTP mode with debug logging
+    cmds:
+      - LOG_LEVEL=DEBUG {{.UV_RUN}} ynab-mcp-server --transport streamable-http --port 8000
+
+  run:inspect:
+    desc: Run MCP Inspector for testing
+    cmds:
+      - ./inspect-server.sh
+
+  # Development
+  dev:
+    desc: Start development environment (install deps + run in debug mode)
+    cmds:
+      - task: install
+      - task: run:http:debug
+
+  # Cleanup
+  clean:
+    desc: Remove generated files and caches
+    cmds:
+      - rm -rf __pycache__ .pytest_cache .ruff_cache .coverage htmlcov/
+      - find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+      - find . -type f -name "*.pyc" -delete
+
+  clean:all:
+    desc: Remove all generated files including .venv
+    cmds:
+      - task: clean
+      - rm -rf .venv/
+
+  # Documentation
+  docs:
+    desc: Generate and view project documentation
+    cmds:
+      - |
+        echo "README.md - Main project documentation"
+        echo "CLAUDE.md - Development guide for Claude Code"
+        echo ""
+        echo "Available scripts:"
+        echo "  ./run-mcp-server.sh    - Run server in stdio mode"
+        echo "  ./run-http-server.sh   - Run server in HTTP mode"
+        echo "  ./inspect-server.sh    - Run MCP Inspector"
+
+  # Quick Start
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list
+
+  quickstart:
+    desc: Quick start guide for new developers
+    cmds:
+      - |
+        echo "YNAB MCP Server - Quick Start"
+        echo "=============================="
+        echo ""
+        echo "1. Install dependencies:"
+        echo "   task setup"
+        echo ""
+        echo "2. Edit .env and add your YNAB_API_TOKEN from:"
+        echo "   https://app.ynab.com/settings/developer"
+        echo ""
+        echo "3. Run tests to verify setup:"
+        echo "   task test"
+        echo ""
+        echo "4. Start the server:"
+        echo "   task run          # stdio mode"
+        echo "   task run:http     # HTTP mode on port 8000"
+        echo "   task run:inspect  # MCP Inspector"
+        echo ""
+        echo "5. Run code quality checks:"
+        echo "   task check        # Run all checks"
+        echo ""
+        echo "For more tasks, run: task --list"

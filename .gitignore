@@ -1,0 +1,38 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Testing
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Code quality tools
+.ruff_cache/
+.mypy_cache/
+
+# Pre-commit
+.pre-commit-cache/
+
+# Task runner
+.task/
+
+# MCP
+*.log

@@ -1,0 +1,66 @@
+# YNAB MCP Server
+
+A read-only Model Context Protocol (MCP) server for interacting with YNAB (You Need A Budget) budgets. This server provides tools and resources for querying budgets, accounts, transactions, categories, and generating spending insights.
+
+## Features
+
+- **Read-Only Access**: Safe, non-destructive access to your YNAB data
+- **Comprehensive Tools**: Get budgets, accounts, transactions, categories, and payees
+- **Spending Analysis**: Analyze spending patterns with insights and statistics
+- **MCP Resources**: Formatted budget summaries, account balances, and category spending
+- **Secure**: API tokens via environment variables, input validation, and error handling
+- **Well-Tested**: Comprehensive unit tests with >60% code coverage
+
+## Prerequisites
+
+- Python 3.11 or higher
+- [uv](https://github.com/astral-sh/uv) package manager
+- YNAB Personal Access Token
+
+## Installation
+
+### 1. Clone or Create Project Directory
+
+```bash
+cd ynab-mcp-server
+```
+
+### 2. Install Dependencies
+
+Using uv (recommended):
+
+```bash
+uv sync
+```
+
+Or install in development mode with dev dependencies:
+
+```bash
+uv sync --all-extras
+```
+
+### 3. Configure Environment Variables
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and add your YNAB Personal Access Token:
+
+```env
+# Required: Your YNAB Personal Access Token
+YNAB_API_TOKEN=your_token_here
+
+# Optional: Default budget ID
+DEFAULT_BUDGET_ID=
+
+# Optional: Log level
+LOG_LEVEL=INFO
+```
+
+### 4. Get Your YNAB API Token
+
+1. Log in to your YNAB account
+2. Go to **Account Settings**
